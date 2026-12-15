@@ -227,7 +227,7 @@ document.querySelectorAll('main section[id]').forEach(s => sectionObserver.obser
 // ============================================
 const roleWord = document.getElementById('role-word');
 const roles = [
-  'Aerospace Enthusiast',
+  'Oil, Gas & Mining Enthusiast',
   'Research Focused',
   'Experienced Intern',
   'Robotics & Automation'

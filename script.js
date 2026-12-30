@@ -32,7 +32,9 @@ const menuToggle = document.getElementById('menu-toggle');
 const storage = document.getElementById('storage');
 const updateNav = () => {
   nav.classList.toggle('scrolled', window.scrollY > 20);
-  nav.classList.toggle('under', window.scrollY > storage.offsetTop * 0.9); // dark bar once underground
+  // dark bar only while underground, light again over the silver sections
+  const y = window.scrollY, end = storage.offsetTop + storage.offsetHeight - 64;
+  nav.classList.toggle('under', y > storage.offsetTop * 0.9 && y < end);
 };
 window.addEventListener('scroll', updateNav, { passive: true });
 updateNav();

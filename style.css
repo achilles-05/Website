@@ -1,7 +1,7 @@
 /* ============================================
    TOKENS: emerald and silver
    The home screen is day (light) or night (dark).
-   Everything underground uses the .under set.
+   The oil cavern part uses the .under set in both.
    ============================================ */
 :root {
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -22,7 +22,11 @@
   --line-strong: #7f9791;
   --solid-bg: #0b7a59;
   --solid-text: #ffffff;
-  --nav-bg: rgba(223, 229, 230, 0.94);
+  --nav-bg: rgba(244, 247, 247, 0.96);
+  --page: #f4f7f7;
+  --card: #ffffff;
+  --rule: #d5dddd;
+  --accent: #0b7a59;
   --veil: 223, 229, 230;
   --sky: linear-gradient(#aebbbe, #d3dbdd 30%, #eef2f2 56%, #d3dbdd);
   color-scheme: light;
@@ -45,6 +49,10 @@
 }
 
 :root[data-theme="dark"] {
+  --page: var(--bg);
+  --card: var(--bg-elev);
+  --rule: var(--line);
+  --accent: #5fc9a3;
   --veil: 6, 24, 19;
   --sky: linear-gradient(#04120e, #0b2a22 38%, #2c5a4c 56%, #0b2a22);
 }
@@ -569,9 +577,15 @@ main,
 /* ============================================
    SECTIONS: numbered label column + content
    ============================================ */
+.section,
+.footer {
+  --line: var(--rule);
+  --bg-elev: var(--card);
+}
+
 .section {
   padding: 120px 0;
-  background: var(--bg);
+  background: var(--page);
 }
 
 .section-grid {
@@ -1013,7 +1027,7 @@ main,
 .footer {
   border-top: 1px solid var(--line);
   padding: 32px 0;
-  background: var(--bg);
+  background: var(--page);
 }
 
 .footer-inner {
@@ -1028,6 +1042,19 @@ main,
 
 .footer-inner a:hover {
   color: var(--text);
+}
+
+/* small emerald accents on the silver sections */
+.section .section-num,
+.section .text-link,
+.section .stat-number,
+.section .xp-org {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.section .bullets li::before {
+  background: var(--accent);
 }
 
 /* ============================================

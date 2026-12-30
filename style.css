@@ -690,6 +690,25 @@ main,
   color: var(--faint);
 }
 
+.edu-program {
+  margin-top: 12px;
+  padding: 18px 20px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.edu-program h4 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.edu-program p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
 .edu-row {
   display: flex;
   justify-content: space-between;

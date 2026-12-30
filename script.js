@@ -227,10 +227,11 @@ document.querySelectorAll('main section[id]').forEach(s => sectionObserver.obser
 // ============================================
 const roleWord = document.getElementById('role-word');
 const roles = [
-  'Mechanical Design & Simulation',
-  'Research Focused',
-  'Experienced Intern',
-  'Robotics & Automation'
+  'Mechanical Engineering for Mining & Energy',
+  'Pumps & Rotating Equipment',
+  'Reliability & Condition Monitoring',
+  'Oil & Gas Infrastructure',
+  'Offshore Vibration & Fatigue'
 ];
 let roleIndex = 0;
 
@@ -307,7 +308,7 @@ if (contactForm) {
     const contactLink = document.querySelector('.contact-row a[href^="mailto:"]');
     const toAddress = contactLink ? contactLink.getAttribute('href').replace('mailto:', '') : '';
 
-    const body = `${messageInput.value}\n\n— ${nameInput.value} (${emailInput.value})`;
+    const body = `${messageInput.value}\n\n${nameInput.value} (${emailInput.value})`;
     window.location.href = `mailto:${toAddress}?subject=${encodeURIComponent(subjectInput.value)}&body=${encodeURIComponent(body)}`;
 
     // The form is left filled in, in case the visitor has no email app set up.

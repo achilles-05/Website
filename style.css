@@ -22,7 +22,7 @@
   --line-strong: #7f9791;
   --solid-bg: #0b7a59;
   --solid-text: #ffffff;
-  --nav-bg: rgba(223, 229, 230, 0.8);
+  --nav-bg: rgba(223, 229, 230, 0.94);
   --veil: 223, 229, 230;
   --sky: linear-gradient(#aebbbe, #d3dbdd 30%, #eef2f2 56%, #d3dbdd);
   color-scheme: light;
@@ -40,7 +40,7 @@
   --line-strong: #5f8577;
   --solid-bg: #d6dfdf;
   --solid-text: #06281f;
-  --nav-bg: rgba(8, 32, 25, 0.82);
+  --nav-bg: rgba(8, 32, 25, 0.94);
   color-scheme: dark;
 }
 
@@ -54,7 +54,7 @@
   --bg: #061813;
   --bg-elev: #0b2a21;
   --line: #1b3f33;
-  --nav-bg: rgba(5, 20, 16, 0.82);
+  --nav-bg: rgba(5, 20, 16, 0.94);
 }
 
 .under {
@@ -209,10 +209,21 @@ main,
   margin-bottom: 18px;
 }
 
+.no-scene #scene {
+  display: none;
+}
+
+/* still pictures for machines that cannot run the 3D scene */
+.no-scene .stage {
+  background: url("Images/scene-day.jpg") center / cover;
+}
+
+.no-scene[data-theme="dark"] .stage {
+  background-image: url("Images/scene-night.jpg");
+}
+
 .no-scene .deep {
-  min-height: 0;
-  padding: 120px 0;
-  background: #071b16;
+  background: url("Images/scene-underground.jpg") center / cover;
 }
 
 /* drag the scene without selecting text */
@@ -249,8 +260,6 @@ main,
 .nav.scrolled {
   background: var(--nav-bg);
   border-bottom-color: var(--line);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
 }
 
 .nav-inner {

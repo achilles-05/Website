@@ -24,13 +24,18 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  <link href="style.css?v=5" rel="stylesheet" />
+  <link href="style.css?v=6" rel="stylesheet" />
 </head>
 
 <body>
-  <canvas id="network" aria-hidden="true"></canvas>
+  <!-- BACKGROUND: offshore wind above, crude oil caverns below -->
+  <div class="stage" aria-hidden="true">
+    <canvas id="scene"></canvas>
+    <div class="veil"></div>
+    <dl class="readout" id="readout"></dl>
+  </div>
 
   <!-- NAVIGATION -->
   <header class="nav">
@@ -80,11 +85,21 @@
           </div>
         </div>
       </div>
-      <a class="scroll-cue" href="#about" aria-label="Scroll to About"><span class="mono">Scroll</span><span class="scroll-line"></span></a>
+    </section>
+
+    <!-- CRUDE OIL STORAGE -->
+    <section class="deep under" id="storage">
+      <div class="container">
+        <div class="deep-copy">
+          <h2>Crude oil,<br />stored in rock</h2>
+          <p>At MEIL I worked on the Padur-II Strategic Crude Oil Reserve, where crude is stored in unlined rock caverns. Groundwater pressure holds the oil in, so the water that seeps through has to be pumped out and treated.</p>
+          <p>I helped review and document that dewatering and effluent treatment system, and drew the pump skids and pipe supports.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ABOUT -->
-    <section class="section" id="about">
+    <section class="section under" id="about">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">01</span>
@@ -170,7 +185,7 @@
     </section>
 
     <!-- PUBLICATIONS -->
-    <section class="section" id="publications">
+    <section class="section under" id="publications">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">02</span>
@@ -196,7 +211,7 @@
     </section>
 
     <!-- EXPERIENCE -->
-    <section class="section" id="experience">
+    <section class="section under" id="experience">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">03</span>
@@ -275,7 +290,7 @@
     </section>
 
     <!-- PROJECTS -->
-    <section class="section" id="projects">
+    <section class="section under" id="projects">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">04</span>
@@ -446,7 +461,7 @@
     </section>
 
     <!-- ACHIEVEMENTS -->
-    <section class="section" id="achievements">
+    <section class="section under" id="achievements">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">05</span>
@@ -501,7 +516,7 @@
     </section>
 
     <!-- LEADERSHIP -->
-    <section class="section" id="leadership">
+    <section class="section under" id="leadership">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">06</span>
@@ -532,7 +547,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section class="section" id="contact">
+    <section class="section under" id="contact">
       <div class="container section-grid">
         <div class="section-label">
           <span class="section-num">07</span>
@@ -582,7 +597,7 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="footer">
+  <footer class="footer under">
     <div class="container footer-inner">
       <p>© 2026 Shreeji Kumawat. All rights reserved.</p>
       <p>Mechanical engineering for mining, energy and resources</p>
@@ -590,7 +605,9 @@
     </div>
   </footer>
 
-  <script src="script.js?v=6"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="scene.js?v=1"></script>
+  <script src="script.js?v=7"></script>
 </body>
 
 </html>

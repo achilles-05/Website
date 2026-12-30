@@ -1,41 +1,64 @@
 /* ============================================
-   TOKENS — dark is the default, light overrides
+   TOKENS: emerald and silver
+   The home screen is day (light) or night (dark).
+   Everything underground uses the .under set.
    ============================================ */
 :root {
-  --bg: #0c0d0f;
-  --bg-elev: #131417;
-  --bg-hover: #181a1d;
-  --text: #ecedef;
-  --muted: #a1a6ae;
-  --faint: #6d727b;
-  --line: #222428;
-  --line-strong: #363940;
-  --node: 214, 219, 226;
-  --solid-bg: #ecedef;
-  --solid-text: #0c0d0f;
-  --nav-bg: rgba(12, 13, 15, 0.72);
-
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --display: 'Sora', 'Inter', -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius: 10px;
+  --radius: 6px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root,
+:root[data-theme="light"] {
+  --bg: #dfe5e6;
+  --bg-elev: #f3f6f6;
+  --text: #06281f;
+  --muted: #2f5448;
+  --faint: #44675b;
+  --line: #b4c1c0;
+  --line-strong: #7f9791;
+  --solid-bg: #0b7a59;
+  --solid-text: #ffffff;
+  --nav-bg: rgba(223, 229, 230, 0.8);
+  --veil: 223, 229, 230;
+  --sky: linear-gradient(#aebbbe, #d3dbdd 30%, #eef2f2 56%, #d3dbdd);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+.under,
+:root[data-theme="light"] .under {
+  --bg: #0a2a21;
+  --bg-elev: #0f3a2e;
+  --text: #eef4f3;
+  --muted: #b7cac4;
+  --faint: #93aaa3;
+  --line: #24503f;
+  --line-strong: #5f8577;
+  --solid-bg: #d6dfdf;
+  --solid-text: #06281f;
+  --nav-bg: rgba(8, 32, 25, 0.82);
   color-scheme: dark;
 }
 
-:root[data-theme="light"] {
-  --bg: #f4f5f6;
-  --bg-elev: #ffffff;
-  --bg-hover: #fafafa;
-  --text: #111214;
-  --muted: #545a62;
-  --faint: #868c95;
-  --line: #e0e2e5;
-  --line-strong: #c6c9ce;
-  --node: 40, 44, 50;
-  --solid-bg: #111214;
-  --solid-text: #ffffff;
-  --nav-bg: rgba(244, 245, 246, 0.78);
-  color-scheme: light;
+:root[data-theme="dark"] {
+  --veil: 6, 24, 19;
+  --sky: linear-gradient(#04120e, #0b2a22 38%, #2c5a4c 56%, #0b2a22);
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] .under {
+  --bg: #061813;
+  --bg-elev: #0b2a21;
+  --line: #1b3f33;
+  --nav-bg: rgba(5, 20, 16, 0.82);
+}
+
+.under {
+  color: var(--text);
 }
 
 /* ============================================
@@ -106,16 +129,103 @@ main,
 }
 
 /* ============================================
-   NODE NETWORK CANVAS
+   BACKGROUND SCENE
    ============================================ */
-#network {
+.stage {
   position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--sky);
+}
+
+#scene {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  transition: opacity 0.2s linear;
+}
+
+/* keeps the hero text readable, gone once underground (--sc runs 0 to 1) */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--veil), 0.92) 8%, rgba(var(--veil), 0.78) 32%, rgba(var(--veil), 0) 58%);
+  opacity: calc(1 - var(--sc, 0) * 1.6);
+}
+
+.readout {
+  position: absolute;
+  right: max(32px, calc((100vw - 1200px) / 2 + 32px));
+  top: calc((100vh - 108px) * (1 - var(--sc, 0)) + 88px * var(--sc, 0));
+  display: flex;
+  gap: 24px;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: rgba(243, 246, 246, 0.9);
+  color: #06281f;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout:empty,
+.no-scene .readout {
+  display: none;
+}
+
+.readout dt {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #365a4e;
+  white-space: nowrap;
+}
+
+.readout dd {
+  font: 600 19px/1.25 var(--display);
+  white-space: nowrap;
+}
+
+/* ============================================
+   CRUDE OIL STORAGE (first stop underground)
+   ============================================ */
+.deep {
+  min-height: 115vh;
+  display: flex;
+  align-items: center;
+}
+
+.deep-copy {
+  max-width: min(430px, 37vw);
+}
+
+.deep h2 {
+  font: 700 clamp(34px, 3.9vw, 56px)/1.05 var(--display);
+  letter-spacing: -0.045em;
+  margin-bottom: 24px;
+}
+
+.deep p {
+  color: #c9d8d4;
+  font-size: 17px;
+  margin-bottom: 18px;
+}
+
+.no-scene .deep {
+  min-height: 0;
+  padding: 120px 0;
+  background: #071b16;
+}
+
+/* drag the scene without selecting text */
+.hero,
+.deep {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hero-content,
+.deep-copy {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* ============================================
@@ -129,6 +239,11 @@ main,
   z-index: 50;
   border-bottom: 1px solid transparent;
   transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* the bar switches to the dark set underground */
+.nav.under {
+  color: var(--text);
 }
 
 .nav.scrolled {
@@ -242,9 +357,9 @@ main,
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
+  height: 46px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   font: 500 14px var(--font);
   border: 1px solid var(--line-strong);
   cursor: pointer;
@@ -330,7 +445,7 @@ main,
 }
 
 /* ============================================
-   HERO — info on the right, network on the left
+   HERO: text on the left, wind farm on the right
    ============================================ */
 .hero {
   position: relative;
@@ -343,12 +458,11 @@ main,
 
 .hero-inner {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
 }
 
 .hero-content {
-  max-width: 540px;
-  text-align: right;
+  max-width: 520px;
 }
 
 .hero-content .eyebrow {
@@ -356,24 +470,20 @@ main,
 }
 
 .hero-name {
-  font-size: clamp(52px, 7.4vw, 104px);
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: clamp(46px, 7vw, 100px);
+  font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.045em;
   margin-bottom: 22px;
 }
 
 .hero-role {
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--muted);
-  margin-bottom: 26px;
-  min-height: 1.6em;
-}
-
-.hero-role::before {
-  content: '— ';
-  color: var(--faint);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 18px;
+  min-height: 1.4em;
 }
 
 .role-word {
@@ -396,7 +506,6 @@ main,
 
 .hero-facts {
   display: flex;
-  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 36px;
@@ -432,55 +541,28 @@ main,
 
 .hero-actions {
   display: flex;
-  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 28px;
 }
 
+.hero .icon-link {
+  color: var(--text);
+  background: var(--bg-elev);
+  border-color: var(--line-strong);
+}
+
 .hero-social {
   display: flex;
-  justify-content: flex-end;
   gap: 10px;
-}
-
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: var(--faint);
-  text-transform: uppercase;
-}
-
-.scroll-cue .mono {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-}
-
-.scroll-line {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(var(--faint), transparent);
-  animation: scroll-line 2.4s var(--ease) infinite;
-  transform-origin: top;
-}
-
-@keyframes scroll-line {
-  0% { transform: scaleY(0); opacity: 1; }
-  60% { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
 }
 
 /* ============================================
-   SECTIONS — numbered label column + content
+   SECTIONS: numbered label column + content
    ============================================ */
 .section {
   padding: 120px 0;
+  background: var(--bg);
 }
 
 .section-grid {
@@ -515,7 +597,8 @@ main,
 .section-body > h2 {
   font-size: clamp(30px, 3.6vw, 46px);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  font-family: var(--display);
+  letter-spacing: -0.035em;
   line-height: 1.1;
   margin-bottom: 40px;
   max-width: 760px;
@@ -568,8 +651,9 @@ main,
 }
 
 .stat-number {
+  font-family: var(--display);
   font-size: 40px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -976,7 +1060,7 @@ main,
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .nav-links {
     position: fixed;
     top: 64px;
@@ -1041,20 +1125,6 @@ main,
     padding: 0 20px;
   }
 
-  .hero-content {
-    text-align: left;
-  }
-
-  .scroll-cue {
-    display: none;
-  }
-
-  .hero-facts,
-  .hero-actions,
-  .hero-social {
-    justify-content: flex-start;
-  }
-
   .section {
     padding: 80px 0;
   }
@@ -1081,6 +1151,104 @@ main,
 
   .stat-number {
     font-size: 32px;
+  }
+}
+
+/* small laptop and tablet: narrower text column */
+@media (min-width: 901px) and (max-width: 1240px) {
+  .hero-content {
+    max-width: 42vw;
+  }
+
+  .hero-facts {
+    display: none;
+  }
+
+  .hero-description {
+    font-size: 16px;
+  }
+
+  .deep-copy {
+    max-width: 29vw;
+  }
+
+  .deep h2 {
+    font-size: 3.3vw;
+  }
+
+  .deep p {
+    font-size: 15px;
+  }
+}
+
+/* phone and tablet: text on top, turbines underneath */
+@media (max-width: 900px) {
+  .veil {
+    background: linear-gradient(rgba(var(--veil), 0.92) 30%, rgba(var(--veil), 0) 58%);
+  }
+
+  .readout {
+    top: auto;
+    bottom: 16px;
+    left: 20px;
+    right: 20px;
+    gap: 18px;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  .readout div:nth-child(n + 4) {
+    display: none;
+  }
+
+  .readout dd {
+    font-size: 16px;
+  }
+
+  .hero {
+    align-items: flex-start;
+    padding: 84px 0 0;
+  }
+
+  .hero-description,
+  .hero-facts {
+    display: none;
+  }
+
+  .hero-content .eyebrow {
+    margin-bottom: 14px;
+  }
+
+  .hero-name {
+    font-size: clamp(44px, 13vw, 84px);
+    margin-bottom: 14px;
+  }
+
+  .hero-role {
+    font-size: 17px;
+  }
+
+  .hero-actions {
+    margin-bottom: 16px;
+  }
+
+  .deep {
+    align-items: flex-start;
+    min-height: 135vh;
+  }
+
+  .deep .container {
+    padding-top: 84px;
+    padding-bottom: 8px;
+    background: rgba(7, 27, 22, 0.94);
+  }
+
+  .deep-copy {
+    max-width: none;
+  }
+
+  .deep p {
+    font-size: 16px;
   }
 }
 

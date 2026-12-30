@@ -13,176 +13,12 @@ function setTheme(theme) {
   root.setAttribute('data-theme', theme);
   try { localStorage.setItem('theme', theme); } catch (e) { /* storage unavailable */ }
   themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  network.refreshColour();
+  if (window.siteScene) window.siteScene.night(theme === 'dark');
 }
 
 themeToggle.addEventListener('click', () => {
   setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 });
-
-// ============================================
-// NODE NETWORK BACKGROUND
-// Dense on the home screen, kept clear of the hero text,
-// links to the cursor, and fades into the background on scroll.
-// ============================================
-const network = (() => {
-  const canvas = document.getElementById('network');
-  const ctx = canvas.getContext('2d');
-  const hero = document.getElementById('home');
-  const heroContent = document.getElementById('hero-content');
-
-  const LINK_DIST = 120;      // max distance for node-to-node links
-  const MOUSE_DIST = 170;     // max distance for node-to-cursor links
-  const CLEAR_PAD = 56;       // empty margin kept around the hero text
-  const FADED_OPACITY = 0.16; // how visible the network stays once scrolled away
-
-  let w = 0, h = 0, dpr = 1;
-  let nodes = [];
-  let colour = '214, 219, 226';
-  const mouse = { x: -9999, y: -9999, active: false };
-  let zone = null; // area around the hero text the nodes must stay out of
-
-  function refreshColour() {
-    colour = getComputedStyle(root).getPropertyValue('--node').trim() || colour;
-    if (reduceMotion) draw();
-  }
-
-  function updateZone() {
-    const r = heroContent.getBoundingClientRect();
-    if (r.bottom < -CLEAR_PAD || r.top > h) { zone = null; return; }
-    zone = { l: r.left - CLEAR_PAD, r: r.right + CLEAR_PAD, t: r.top - CLEAR_PAD, b: r.bottom + CLEAR_PAD };
-  }
-
-  const inZone = (x, y) => zone && x > zone.l && x < zone.r && y > zone.t && y < zone.b;
-
-  function spawn() {
-    let x, y, tries = 0;
-    do { x = Math.random() * w; y = Math.random() * h; tries++; } while (inZone(x, y) && tries < 30);
-    const a = Math.random() * Math.PI * 2;
-    const s = 0.12 + Math.random() * 0.22;
-    return { x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, base: s, r: 1 + Math.random() * 0.9 };
-  }
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    updateZone();
-    const density = w < 700 ? 9000 : 6500;
-    const count = Math.max(50, Math.min(300, Math.round((w * h) / density)));
-    while (nodes.length < count) nodes.push(spawn());
-    nodes.length = count;
-  }
-
-  // Push a node that has drifted into the clear zone back out through the nearest edge.
-  function keepOut(n) {
-    if (!inZone(n.x, n.y)) return;
-    const d = [n.x - zone.l, zone.r - n.x, n.y - zone.t, zone.b - n.y];
-    const i = d.indexOf(Math.min(...d));
-    if (i === 0) { n.x = zone.l; n.vx = -Math.abs(n.vx); }
-    if (i === 1) { n.x = zone.r; n.vx = Math.abs(n.vx); }
-    if (i === 2) { n.y = zone.t; n.vy = -Math.abs(n.vy); }
-    if (i === 3) { n.y = zone.b; n.vy = Math.abs(n.vy); }
-  }
-
-  // A link is hidden if it would cross the clear zone.
-  function crossesZone(a, b) {
-    if (!zone) return false;
-    for (let t = 0.25; t < 1; t += 0.25) {
-      if (inZone(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return true;
-    }
-    return false;
-  }
-
-  function step() {
-    for (const n of nodes) {
-      // gentle push away from the cursor
-      if (mouse.active) {
-        const dx = n.x - mouse.x, dy = n.y - mouse.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 90 * 90 && d2 > 1) {
-          const f = (1 - Math.sqrt(d2) / 90) * 0.06;
-          n.vx += (dx / Math.sqrt(d2)) * f;
-          n.vy += (dy / Math.sqrt(d2)) * f;
-        }
-      }
-      // ease speed back towards each node's resting drift
-      const sp = Math.hypot(n.vx, n.vy) || 1;
-      const k = 1 + (n.base / sp - 1) * 0.02;
-      n.vx *= k; n.vy *= k;
-
-      n.x += n.vx; n.y += n.vy;
-      if (n.x < -10) n.x = w + 10; else if (n.x > w + 10) n.x = -10;
-      if (n.y < -10) n.y = h + 10; else if (n.y > h + 10) n.y = -10;
-      keepOut(n);
-    }
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    ctx.lineWidth = 0.8;
-
-    for (let i = 0; i < nodes.length; i++) {
-      const a = nodes[i];
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const dx = a.x - b.x, dy = a.y - b.y;
-        if (Math.abs(dx) > LINK_DIST || Math.abs(dy) > LINK_DIST) continue;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        if (d < LINK_DIST && !crossesZone(a, b)) {
-          ctx.strokeStyle = `rgba(${colour}, ${(1 - d / LINK_DIST) * 0.22})`;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
-      if (mouse.active && !inZone(mouse.x, mouse.y)) {
-        const d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-        if (d < MOUSE_DIST && !crossesZone(a, mouse)) {
-          ctx.strokeStyle = `rgba(${colour}, ${(1 - d / MOUSE_DIST) * 0.55})`;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-        }
-      }
-    }
-
-    for (const n of nodes) {
-      ctx.fillStyle = `rgba(${colour}, 0.6)`;
-      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // Full strength on the home screen, fading as the hero scrolls away.
-  function updateOpacity() {
-    const p = Math.min(1, window.scrollY / (hero.offsetHeight * 0.75));
-    canvas.style.opacity = String(1 - p * (1 - FADED_OPACITY));
-  }
-
-  function loop() {
-    if (!document.hidden) {
-      updateZone();
-      step();
-      draw();
-    }
-    requestAnimationFrame(loop);
-  }
-
-  window.addEventListener('resize', () => { resize(); if (reduceMotion) draw(); });
-  window.addEventListener('scroll', updateOpacity, { passive: true });
-  window.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
-  });
-  document.addEventListener('pointerleave', () => { mouse.active = false; });
-  window.addEventListener('blur', () => { mouse.active = false; });
-
-  refreshColour();
-  resize();
-  updateOpacity();
-  if (reduceMotion) draw(); else requestAnimationFrame(loop);
-
-  return { refreshColour };
-})();
 
 themeToggle.setAttribute('aria-label', root.getAttribute('data-theme') === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
 
@@ -193,7 +29,11 @@ const nav = document.querySelector('.nav');
 const navLinks = document.getElementById('nav-links');
 const menuToggle = document.getElementById('menu-toggle');
 
-const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 20);
+const storage = document.getElementById('storage');
+const updateNav = () => {
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+  nav.classList.toggle('under', window.scrollY > storage.offsetTop * 0.9); // dark bar once underground
+};
 window.addEventListener('scroll', updateNav, { passive: true });
 updateNav();
 

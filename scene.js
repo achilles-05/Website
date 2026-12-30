@@ -62,6 +62,7 @@ window.makeEnergy=({gl,calm,view,hud,clamp,lerp,noise,hash})=>{
  const P=v=>v<3?0:v>10.6?15:15*(v**3-27)/(10.6**3-27);
  return{/* draw one frame and wait for the graphics card, in ms */
   time(w,h){R.setPixelRatio(1);R.setSize(w,h,false);const t=performance.now();this.frame(.016);const c=R.getContext();c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,new Uint8Array(4));return performance.now()-t},
+  probe(){const t=performance.now();this.frame(.001);const c=R.getContext();c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,new Uint8Array(4));return performance.now()-t},
   stop(){if(R){R.dispose();R.forceContextLoss();R=null}},
   night(n){nite=n;if(R)sky()},over(){return hov>=0},
   start(){if(!R&&!init())return;this.size()},size(){if(!R)return;const v=view();R.setPixelRatio(Math.min(devicePixelRatio,1.5)*v.q);R.setSize(v.W,v.H,false);cam.aspect=v.W/v.H;this.off()},
@@ -136,17 +137,21 @@ window.makeEnergy=({gl,calm,view,hud,clamp,lerp,noise,hash})=>{
   // Keep it smooth: drop the resolution when frames run long, give up below about 8 frames a second.
   let last = performance.now(), slow = 0, bad = 0;
   function pace(ms) {
-    if (ms > 1000) { bad += 15; return; }
+    if (ms > 400) return; // a covered or background window is slowed by the browser, not by the scene
     slow = ms > 34 ? slow + 1 : Math.max(0, slow - 0.5);
     bad = ms > 120 ? bad + 1 : Math.max(0, bad - 1);
-    if (slow > 24 && q > 0.45) { q *= 0.75; slow = 0; scene.size(); }
+    if (slow > 24 && q > 0.45) { slow = 0; if (scene.probe() > 20) { q *= 0.75; scene.size(); } }
   }
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   function loop(t) {
     const ms = t - last; last = t;
     if (!document.hidden && scrollY < deep.offsetTop + deep.offsetHeight) {
       if (document.hasFocus()) pace(ms);
-      if (bad > 40) { deep.style.cursor = ''; fail(); return; }
+      if (bad > 40) {
+        // time a real frame before giving up
+        if (scene.probe() > 100) { deep.style.cursor = ''; fail(); return; }
+        bad = 0;
+      }
       scene.frame(Math.min(0.05, ms / 1000));
       deep.style.cursor = scene.over() ? 'pointer' : '';
     }

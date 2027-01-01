@@ -70,8 +70,9 @@ document.querySelectorAll('main section[id]').forEach(s => sectionObserver.obser
 const roleWord = document.getElementById('role-word');
 const roles = [
   'Mechanical Engineering for Mining & Energy',
-  'Pumps & Rotating Equipment',
+  'Robotics & Automation for Mining Equipment',
   'Reliability & Condition Monitoring',
+  'Pumps & Rotating Equipment',
   'Oil & Gas Infrastructure',
   'Offshore Vibration & Fatigue'
 ];
